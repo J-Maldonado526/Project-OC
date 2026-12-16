@@ -1,0 +1,21 @@
+# Company career boards to scan directly, by ATS.
+# The slug is the part of the job-board URL after the domain, e.g.
+#   https://job-boards.greenhouse.io/<slug>   https://jobs.lever.co/<slug>
+#   https://jobs.ashbyhq.com/<slug>           https://jobs.smartrecruiters.com/<slug>
+#
+# `jobbot discover <slug> [<slug> ...]` checks which ATS a company uses and
+# prints the line to paste here. Companies the bot meets on other job boards
+# with one of these ATSs are added to data/discovered_companies.yaml
+# automatically and scanned too.
+#
+# ServiceNow partners and other ServiceNow-heavy employers are good targets:
+# they hire BSAs/POs year-round and many of the roles are remote.
+
+greenhouse: []
+lever:
+  - cprime
+ashby:
+  - rapdev
+smartrecruiters:
+  - ServiceNow
+  - Stratacent

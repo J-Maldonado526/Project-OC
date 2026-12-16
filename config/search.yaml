@@ -1,0 +1,90 @@
+# What jobs to look for. Safe to commit (no personal data).
+# Edit freely — every run reads this file.
+
+queries:
+  # Sent to every keyword-search source (Himalayas, Remotive, Adzuna, JSearch...)
+  - servicenow business analyst
+  - servicenow business systems analyst
+  - servicenow product owner
+  - servicenow functional analyst
+  - servicenow HRSD analyst
+  - servicenow IRM business analyst
+  - servicenow GRC business analyst
+  - servicenow ITSM business analyst
+  - business systems analyst
+  - associate product owner
+  - technical product analyst
+
+# A job must match at least one of these in the TITLE (case-insensitive regex).
+title_include:
+  - 'business (systems? )?analyst'
+  - '\bbsa\b'
+  - '\bba\b'
+  - 'product (owner|analyst)'
+  - 'functional (analyst|consultant)'
+  - 'systems analyst'
+  - 'process (analyst|consultant)'
+  - 'application analyst'
+  - 'platform analyst'
+  - 'servicenow .*(analyst|owner|consultant)'
+  - 'requirements analyst'
+
+# Reject if the TITLE matches any of these.
+title_exclude:
+  - 'developer'
+  - 'engineer'
+  - 'architect'
+  - '\bdirector\b'
+  - '\bvp\b'
+  - 'vice president'
+  - 'principal'
+  - 'practice lead'
+  - 'sales'
+  - 'account executive'
+  - 'intern\b'
+  - 'data (scientist|engineer)'
+  - 'secret|clearance|\bts/sci'
+  # Titles built around a different platform (edit to taste):
+  - '\boracle\b|\bepic\b|\bsap\b|peoplesoft|veeva|calypso|qnxt|salesforce|dynamics|netsuite'
+  - 'manager'          # remove this line if you want BA/PO *manager* roles too
+
+# Job must mention at least one of these somewhere (title or description).
+# Set to [] to allow non-ServiceNow BSA roles.
+must_mention_any:
+  - servicenow
+  - service now
+  - itsm
+  - hrsd
+  - irm
+  - grc
+
+# Reject if the description contains any of these (case-insensitive).
+description_exclude:
+  - 'active (ts|top secret|secret) clearance'
+  - 'ts/sci'
+  - 'must hold .{0,20}clearance'
+  - 'public trust clearance required'
+  - 'w2 only.{0,30}no c2c'   # example: keep/remove to taste
+
+remote:
+  required: true
+  # Accept jobs whose location restrictions include one of these (or have none).
+  allowed_countries: ["United States", "USA", "US", "Anywhere", "Worldwide", "North America", "Americas"]
+
+# How many days old a posting can be before it is ignored.
+max_age_days: 30
+
+# Pipeline limits per `jobbot run`.
+limits:
+  score_with_llm: 60       # LLM fit-scores at most this many new jobs per run
+  tailor: 20               # tailor resumes for the top N jobs per run
+  min_fit_score: 6         # 1-10; jobs below this are skipped
+
+# Sources to use. Ones needing a key are skipped automatically if the key is missing.
+sources:
+  himalayas: true          # best free source for remote ServiceNow BA roles
+  remotive: true
+  remoteok: false          # very few BA roles; enable if you like
+  company_boards: true     # Greenhouse / Lever / Ashby / SmartRecruiters in config/companies.yaml
+  adzuna: true             # needs ADZUNA_APP_ID + ADZUNA_APP_KEY (free)
+  jsearch: true            # needs RAPIDAPI_KEY — covers LinkedIn, Indeed, Glassdoor, ZipRecruiter

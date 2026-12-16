@@ -1,0 +1,16 @@
+# Personal data — this repo is public. Never commit these.
+profile/
+data/
+output/
+*.docx
+*.pdf
+!tests/fixtures/*.docx
+.env
+.browser-profile/
+
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/

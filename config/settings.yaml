@@ -1,0 +1,7 @@
+# Model / behavior settings.
+model: claude-opus-5-5     # override with env JOBBOT_MODEL
+effort_tailor: high        # resume tailoring is the step that wins interviews
+effort_score: low          # quick fit-scoring of many jobs
+pdf: true                  # also export PDF (needs LibreOffice or MS Word)
+cover_letter: true
+browser_path: ""           # optional path to a Chrome/Chromium binary for applying

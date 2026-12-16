@@ -1,0 +1,62 @@
+# EXAMPLE master resume (fictional person). Copy to profile/master_resume.yaml
+# and replace it with yours, or run `jobbot import-resume your_resume.docx`.
+# The tailor only ever picks, reorders and rewords what is in this file.
+
+contact:
+  name: Alex Rivera
+  location: Dallas, TX 75201
+  phone: "555-555-0100"
+  email: alex@example.com
+  linkedin: linkedin.com/in/alex-rivera
+
+summary: >-
+  Business Systems Analyst with ServiceNow ITSM and HRSD implementation experience, skilled at
+  turning stakeholder needs into user stories, acceptance criteria and tested releases.
+
+skills:
+  ServiceNow: [ServiceNow ITSM, ServiceNow HR Service Delivery (HRSD), Service Catalog, Knowledge management, Certified System Administrator (CSA)]
+  Business Analysis: [Requirements gathering and elicitation, User stories and acceptance criteria, Process mapping, Stakeholder management, UAT coordination]
+  Agile & Delivery: [Agile / Scrum, Backlog refinement, Sprint planning, Jira, Defect triage]
+  Tools: [ServiceNow, Jira, Confluence, Visio, SQL, Excel]
+
+certifications:
+  - ServiceNow Certified System Administrator (CSA)
+
+education:
+  - degree: BBA, Management Information Systems
+    school: Example State University
+    location: Austin, TX
+    date: 05/2018
+
+languages: [English]
+
+experience:
+  - id: acme
+    company: Acme Financial
+    via: Example Staffing
+    title: Business Systems Analyst
+    type: Contract
+    start: 03/2024
+    end: Present
+    bullets:
+      - id: acme-hrsd
+        text: Support the ServiceNow HR Service Delivery (HRSD) platform, partnering with HR and Engineering to improve employee case management.
+      - id: acme-stories
+        text: Translate stakeholder needs into Jira user stories with acceptance criteria and test scenarios for a 6-person Agile team.
+      - id: acme-uat
+        text: Coordinate UAT for catalog items and workflows, logging defects and verifying fixes before each release.
+  - id: beta
+    company: Beta Retail
+    title: IT Analyst
+    start: 06/2018
+    end: 02/2024
+    bullets:
+      - id: beta-itsm
+        text: Administered ServiceNow ITSM incident and request processes for 2,000 employees.
+      - id: beta-kb
+        text: Wrote 40+ knowledge articles that cut repeat tickets for password and access issues.
+      - id: beta-sql
+        text: Used SQL to validate data and build weekly service desk reports.
+
+extra_facts:
+  - "Completed ServiceNow Flow Designer training on Now Learning"

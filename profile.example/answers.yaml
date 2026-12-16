@@ -1,0 +1,47 @@
+# Standard answers for application forms. Used to fill Greenhouse / Lever /
+# Ashby / other forms. Gitignored. REVIEW EVERY VALUE before you apply.
+
+first_name: Alex
+last_name: Rivera
+preferred_name: Alex
+email: alex@example.com
+phone: "555-555-0100"
+city: Dallas
+state: Texas
+state_abbr: TX
+zip: "75201"
+country: United States
+linkedin: https://www.linkedin.com/in/alex-rivera/
+website: ""
+github: ""
+
+work_authorized_us: "Yes"
+require_sponsorship: "No"
+willing_to_relocate: "No"
+open_to_remote: "Yes"
+open_to_hybrid: "No"          # set "Yes" if you'd take hybrid in DFW
+open_to_contract: "Yes"
+years_experience: "6"
+years_servicenow: "2"          # CHECK: adjust to what you can defend
+years_business_analysis: "4"   # CHECK
+desired_salary: "110000"       # CHECK: used only where a form requires a number
+desired_hourly_rate: "60"      # CHECK: for contract roles
+salary_text: "Open / negotiable based on total compensation"
+notice_period: "2 weeks"
+earliest_start: "2 weeks after offer"
+highest_education: "Bachelor's Degree"
+how_did_you_hear: "Job board"
+over_18: "Yes"
+background_check_ok: "Yes"
+drug_test_ok: "Yes"
+security_clearance: "None"
+non_compete: "No"
+previously_employed_here: "No"
+languages: "English, Spanish (native / bilingual)"
+
+# Voluntary self-identification (EEO). "Decline" is always a valid choice.
+gender: "Decline to self-identify"
+race: "Decline to self-identify"
+hispanic_latino: "Decline to self-identify"
+veteran: "I am not a protected veteran"
+disability: "I do not want to answer"

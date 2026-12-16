@@ -1,0 +1,22 @@
+<!doctype html><html><body>
+<h1>ServiceNow Business Analyst</h1>
+<form id="application-form">
+  <div class="field"><label for="first_name">First Name*</label><input id="first_name" name="first_name" required></div>
+  <div class="field"><label for="last_name">Last Name*</label><input id="last_name" name="last_name" required></div>
+  <div class="field"><label for="email">Email*</label><input id="email" type="email" required></div>
+  <div class="field"><label for="phone">Phone</label><input id="phone" type="tel"></div>
+  <div class="field"><label id="resume-label">Resume/CV*</label><input type="file" id="resume" aria-labelledby="resume-label"></div>
+  <div class="field"><label id="cl-label">Cover Letter</label><input type="file" id="cover_letter" aria-labelledby="cl-label"></div>
+  <div class="field"><label for="question_1">LinkedIn Profile</label><input id="question_1" name="question_1"></div>
+  <div class="field"><label for="question_2">Are you legally authorized to work in the United States?*</label>
+    <select id="question_2" required><option value="">Select...</option><option>Yes</option><option>No</option></select></div>
+  <div class="field"><label for="question_3">Will you now or in the future require sponsorship for employment visa status?*</label>
+    <select id="question_3" required><option value="">Select...</option><option>Yes</option><option>No</option></select></div>
+  <div class="field"><label for="question_4">What are your salary expectations?*</label><input id="question_4" required></div>
+  <div class="field"><label for="question_5">Why are you interested in this role?*</label><textarea id="question_5" required></textarea></div>
+  <div class="field"><label for="gender">Gender</label><select id="gender"><option value="">Select...</option><option>Male</option><option>Female</option><option>Decline To Self Identify</option></select></div>
+  <div class="field"><label for="veteran">Veteran Status</label><select id="veteran"><option value="">Select...</option><option>I am a protected veteran</option><option>I am not a protected veteran</option><option>I don't wish to answer</option></select></div>
+  <button type="submit">Submit application</button>
+</form>
+<script>document.getElementById('application-form').addEventListener('submit', e => { e.preventDefault(); document.body.innerHTML = '<h2>Thank you for applying!</h2>'; });</script>
+</body></html>
