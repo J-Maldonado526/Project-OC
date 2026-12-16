@@ -22,6 +22,8 @@ LEXICON: dict[str, list[str]] = {
     "IRM / GRC": ["irm", "grc", "integrated risk management", "governance, risk", "governance risk and compliance"],
     "Policy & Compliance": ["policy and compliance", "policy & compliance", "compliance management"],
     "Risk Management": ["risk management"],
+    "Business Continuity (BCM)": ["bcm", "business continuity", "business continuity management"],
+    "Business Impact Analysis": ["bia", "business impact analysis"],
     "CSM": ["csm", "customer service management"],
     "FSM": ["fsm", "field service management"],
     "SecOps": ["secops", "security operations", "secops module"],

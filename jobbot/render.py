@@ -125,6 +125,11 @@ def render_resume(t: TailoredResume, master: dict, path: Path) -> Path:
         title = role["title"] + (f" ({role['type']})" if role.get("type") else "")
         _right_tab(p, title, f"{role.get('start','')} – {role.get('end','')}", bold_left=False, italic_right=False)
         p.runs[0].italic = True
+        if role.get("note"):
+            n = doc.add_paragraph()
+            r = n.add_run(role["note"])
+            r.italic = True
+            r.font.size = Pt(9.5)
         for b in tr.bullets:
             _bullet(doc, b.text)
 

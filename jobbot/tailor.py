@@ -287,6 +287,8 @@ def resume_text(t: TailoredResume, master: dict) -> str:
         if not r:
             continue
         lines.append(role_header(r))
+        if r.get("note"):
+            lines.append(r["note"])
         lines += [f"• {b.text}" for b in tr.bullets]
         lines.append("")
     lines.append("EDUCATION")
