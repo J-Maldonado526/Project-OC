@@ -151,3 +151,14 @@ def test_headline_and_cert_rules(master):
     assert t.skills[0].category == "ServiceNow" and t.skills[0].items[0] == "IRM / GRC"
     t.summary += " ServiceNow Certified System Administrator."
     assert any("certification" in x for x in verify(t, master))
+
+
+def test_headline_title_mirroring(master):
+    from jobbot.tailor import DEFAULT_ALLOWED_TITLES as A, _master_text, headline_title_for as f
+    mt = _master_text(master)
+    assert f("ServiceNow Business Analyst (Remote)", A, mt) == "ServiceNow Business Analyst"
+    assert f("Sr. Business Systems Analyst - Contract", A, mt) == "Senior Business Systems Analyst"
+    assert f("Senior Insurance Business Analyst", A, mt) == "Senior Business Analyst"
+    assert f("ServiceNow Lead, Business Analyst", A, mt) == ""      # implies a lead role
+    assert f("Product Owner", A, mt) == ""                            # not a title held
+    assert f("Business Systems Analyst III", A, mt) == "Business Systems Analyst"

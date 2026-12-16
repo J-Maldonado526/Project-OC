@@ -10,5 +10,20 @@ browser_path: ""           # optional path to a Chrome/Chromium binary for apply
 skills_priority: [GRC, IRM, HRSD]   # items mentioning these come first, in this order
 skills_exclude_certifications: true # certifications stay in their own section
 
-# The title under your name on every resume. Empty = your most recent job title.
-headline_title: Senior Business Systems Analyst
+# The title line under your name.
+#   target: mirror the job's title when it's a title family you can defend
+#           (see headline_allowed_titles); "Lead/Principal/Manager" titles and
+#           anything else fall back to headline_title.
+#   fixed:  always use headline_title.
+headline_mode: target
+headline_title: Senior Business Systems Analyst   # empty = your most recent job title
+headline_allowed_titles:          # regexes; add 'product owner' if you want PO titles mirrored
+  - 'business (systems )?analyst'
+  - '\bbsa\b'
+  - '\bba\b'
+  - 'systems analyst'
+  - 'product analyst'
+  - 'application analyst'
+  - 'functional analyst'
+  - 'platform analyst'
+  - 'process analyst'

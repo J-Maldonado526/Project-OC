@@ -194,9 +194,50 @@ def tailor(job: Job, master: dict, fit: Optional[FitAssessment] = None,
     from .config import settings
     st = settings()
     apply_skill_prefs(result, st.get("skills_priority") or [], st.get("skills_exclude_certifications", True))
-    result.headline = compose_headline(result.headline, st.get("headline_title") or _current_title(master),
-                                       st.get("skills_priority") or [])
+    title = st.get("headline_title") or _current_title(master)
+    if st.get("headline_mode", "target") == "target":
+        title = headline_title_for(job.title, st.get("headline_allowed_titles") or DEFAULT_ALLOWED_TITLES,
+                                   _master_text(master)) or title
+    result.headline = compose_headline(result.headline, title, st.get("skills_priority") or [])
     return result, violations
+
+
+# Title families the candidate can defend in an interview. A job title is
+# mirrored in the headline only if it matches one of these.
+DEFAULT_ALLOWED_TITLES = [
+    r"business (systems )?analyst", r"\bbsa\b", r"\bba\b", r"systems analyst", r"product analyst",
+    r"application analyst", r"functional analyst", r"platform analyst", r"process analyst",
+]
+_INFLATED = re.compile(r"\b(lead|principal|staff|manager|director|head|chief|architect|vp)\b", re.I)
+_LEVEL = re.compile(r"\b(i{1,3}|iv|v|[1-5]|level \d|mid|jr\.?|junior|associate)\b", re.I)
+
+
+_CORE_WORDS = {"senior", "business", "systems", "system", "analyst", "analysts", "bsa", "ba", "product", "application",
+               "functional", "platform", "process", "it", "technical", "servicenow", "solution", "solutions"}
+
+
+def headline_title_for(job_title: str, allowed: list[str], master_text: str = "") -> str:
+    """A cleaned version of the job's title to use as the headline, or '' if it
+    isn't a title family the candidate has held or if it implies a higher level."""
+    t = re.sub(r"\(.*?\)|\[.*?\]", " ", job_title)                  # (Remote), (Contract), [req]
+    t = re.split(r"\s+[-–|/]\s+|,\s", t)[0]                         # drop "- Central", ", AI & Automation"
+    t = re.sub(r"^\s*\d+\s*[-–]?\s*", "", t)                         # leading req numbers
+    t = re.sub(r"\bsr\.?(?=\s)", "Senior", t, flags=re.I)
+    t = re.sub(r"\bremote\b", " ", t, flags=re.I)
+    if _INFLATED.search(t):
+        return ""
+    t = _LEVEL.sub(" ", t)
+    t = re.sub(r"\s+", " ", t).strip(" -–,")
+    if master_text:  # drop qualifiers (Insurance, Migration...) the resume can't back up
+        mt = master_text.lower()
+        t = " ".join(w for w in t.split() if w.lower() in _CORE_WORDS or
+                     re.search(r"(?<![a-z0-9])" + re.escape(w.lower()) + r"(?![a-z0-9])", mt))
+    if not t or not any(re.search(p, t, re.I) for p in allowed):
+        return ""
+    small = {"and", "of", "for", "the", "to", "in"}
+    words = t.split()
+    return " ".join(w if (w.isupper() or any(c.isupper() for c in w[1:])) else
+                    (w.lower() if i and w.lower() in small else w[0].upper() + w[1:]) for i, w in enumerate(words))
 
 
 def _current_title(master: dict) -> str:

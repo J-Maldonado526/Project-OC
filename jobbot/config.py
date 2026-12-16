@@ -81,6 +81,8 @@ def settings() -> dict:
         "cover_letter": cfg.get("cover_letter", True),
         "skills_priority": cfg.get("skills_priority", []),
         "headline_title": cfg.get("headline_title", ""),
+        "headline_mode": cfg.get("headline_mode", "target"),
+        "headline_allowed_titles": cfg.get("headline_allowed_titles") or [],
         "skills_exclude_certifications": cfg.get("skills_exclude_certifications", True),
         "browser_path": os.environ.get("JOBBOT_CHROMIUM_PATH", cfg.get("browser_path") or ""),
     }
