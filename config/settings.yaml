@@ -5,3 +5,7 @@ effort_score: low          # quick fit-scoring of many jobs
 pdf: true                  # also export PDF (needs LibreOffice or MS Word)
 cover_letter: true
 browser_path: ""           # optional path to a Chrome/Chromium binary for applying
+
+# Skills section preferences, enforced on every tailored resume.
+skills_priority: [GRC, IRM, HRSD]   # items mentioning these come first, in this order
+skills_exclude_certifications: true # certifications stay in their own section

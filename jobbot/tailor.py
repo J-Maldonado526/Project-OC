@@ -98,6 +98,7 @@ ATS AND RECRUITER RULES
 - Bullet budget: current/most recent two roles 4-6 bullets each; other roles 2-4; the oldest
   roles 1-3. Lead each role with its most job-relevant bullet. Keep the whole resume to 2 pages.
 - Include every role from the master resume, in the same order, with at least one bullet.
+- Skills: never list certifications there (they have their own section).
 - Skills: group as the job would think about them (e.g. "ServiceNow", "Business Analysis",
   "Agile Delivery", "Tools"), most relevant group first. Use only skills from the master resume,
   worded as the job words them.
@@ -187,7 +188,31 @@ def tailor(job: Job, master: dict, fit: Optional[FitAssessment] = None,
                "every item (remove or reword the claim; never add new facts):\n- " + "\n- ".join(violations))
         result = structured(system, fix, TailoredResume, effort=effort, max_tokens=24000)
         violations = verify(result, master)
+    from .config import settings
+    st = settings()
+    apply_skill_prefs(result, st.get("skills_priority") or [], st.get("skills_exclude_certifications", True))
     return result, violations
+
+
+_CERT = re.compile(r"certif|\bcsa\b|\bcis-|micro-cred", re.I)
+
+
+def apply_skill_prefs(t: "TailoredResume", priority: list[str], drop_certs: bool = True) -> None:
+    """Enforce the user's skills-section preferences after the model writes it:
+    drop certifications, and put items naming earlier `priority` terms first
+    (stable, so the model's order is kept otherwise)."""
+    def rank(item: str) -> int:
+        for i, term in enumerate(priority):
+            if re.search(r"(?<![a-z0-9])" + re.escape(term.lower()) + r"(?![a-z0-9])", item.lower()):
+                return i
+        return len(priority)
+    groups = []
+    for g in t.skills:
+        items = [x for x in g.items if not (drop_certs and _CERT.search(x))]
+        g.items = sorted(items, key=rank)
+        if g.items:
+            groups.append(g)
+    t.skills = groups
 
 
 def _tailor_request(job: Job, fit: Optional[FitAssessment], sup, unsup) -> str:

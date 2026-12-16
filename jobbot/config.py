@@ -79,6 +79,8 @@ def settings() -> dict:
         "effort_score": cfg.get("effort_score", "low"),
         "pdf": cfg.get("pdf", True),
         "cover_letter": cfg.get("cover_letter", True),
+        "skills_priority": cfg.get("skills_priority", []),
+        "skills_exclude_certifications": cfg.get("skills_exclude_certifications", True),
         "browser_path": os.environ.get("JOBBOT_CHROMIUM_PATH", cfg.get("browser_path") or ""),
     }
 

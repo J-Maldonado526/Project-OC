@@ -130,3 +130,11 @@ def test_verify_catches_role_inflation(master):
     t = good_tailored()
     t.experience[0].bullets[1].text = "Led the ServiceNow HR Service Delivery (HRSD) program with HR and Engineering."
     assert any("upgrades" in x for x in verify(t, master))
+
+
+def test_skill_prefs():
+    from jobbot.tailor import apply_skill_prefs
+    t = good_tailored()
+    t.skills[0].items = ["ServiceNow HRSD", "Certified System Administrator (CSA)", "Service Catalog", "ServiceNow IRM / GRC"]
+    apply_skill_prefs(t, ["GRC", "IRM", "HRSD"])
+    assert t.skills[0].items == ["ServiceNow IRM / GRC", "ServiceNow HRSD", "Service Catalog"]
