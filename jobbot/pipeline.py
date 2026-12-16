@@ -16,7 +16,8 @@ from .models import Job
 from .render import render_cover_letter, render_resume, to_pdf
 from .sources import run_all
 from .sources.url import from_text, from_url
-from .tailor import FitAssessment, assess_fit, keyword_plan, master_as_text, resume_text, tailor
+from .tailor import (FitAssessment, assess_fit, cover_letter_required, finalize, keyword_plan, master_as_text, resume_text, tailor,
+                     verify)
 from .text import detect_ats, slugify
 
 log = logging.getLogger("jobbot")
@@ -102,7 +103,20 @@ def tailor_job(db: DB, key, effort: Optional[str] = None) -> Path:
     data = json.loads(row["data"])
     fit = FitAssessment(**data["fit"]) if data.get("fit") else None
     t, violations = tailor(job, master, fit, effort=effort or st["effort_tailor"])
+    return save_packet(db, row["key"], t, fit, violations)
 
+
+def save_packet(db: DB, key, t, fit: Optional[FitAssessment] = None, violations: Optional[list[str]] = None) -> Path:
+    """Render and record an application packet from a tailored resume, however it
+    was produced (the tailor, or a hand-edited tailored.json)."""
+    row = db.get(key)
+    master = config.master_resume()
+    st = config.settings()
+    job = db.job(row)
+    data = json.loads(row["data"])
+    if fit is not None:
+        data["fit"] = fit.model_dump()
+    violations = verify(t, master) if violations is None else violations
     kws, sup, unsup = keyword_plan(job, master, extra=fit.keywords if fit else None)
     before = ats.match(master_as_text(master), kws)
     text = resume_text(t, master)
@@ -113,9 +127,12 @@ def tailor_job(db: DB, key, effort: Optional[str] = None) -> Path:
     name = slugify(master.get("contact", {}).get("name", "Resume"), 40).replace("-", "_")
     resume_docx = render_resume(t, master, out / f"{name}_Resume.docx")
     cover_docx = None
-    if st["cover_letter"]:
+    mode = str(st["cover_letter"]).lower()
+    if mode in ("always", "true") or (mode == "auto" and cover_letter_required(job.description)):
         cover_docx = render_cover_letter(t.cover_letter, master, job.company, job.title, out / f"{name}_Cover_Letter.docx")
         (out / "cover_letter.txt").write_text(t.cover_letter)
+    # Otherwise the letter text stays only in tailored.json; `jobbot apply`
+    # renders it on the spot if a form turns out to require one.
     (out / "resume.txt").write_text(text)
     (out / "tailored.json").write_text(t.model_dump_json(indent=2))
     resume_pdf = to_pdf(resume_docx) if st["pdf"] else None
@@ -127,7 +144,9 @@ def tailor_job(db: DB, key, effort: Optional[str] = None) -> Path:
 
     data["ats"] = {"before": before.score, "after": after.score, "matched": after.matched,
                    "missing": after.missing, "violations": violations}
-    db.update(row["key"], data=data, ats_before=before.score, ats_after=after.score,
+    db.update(row["key"], data=data, fit_score=fit.fit_score if fit else row["fit_score"],
+              fit_reasons=("; ".join(fit.reasons + [f"RED FLAG: {r}" for r in fit.red_flags]) if fit else row["fit_reasons"]),
+              ats_before=before.score, ats_after=after.score,
               resume_path=str(resume_pdf or resume_docx), cover_path=str(cover_docx or ""),
               packet_dir=str(out), status="tailored",
               notes=("NEEDS REVIEW: " + " | ".join(violations)) if violations else row["notes"])

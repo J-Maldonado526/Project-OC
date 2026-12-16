@@ -78,7 +78,7 @@ def settings() -> dict:
         "effort_tailor": cfg.get("effort_tailor", "high"),
         "effort_score": cfg.get("effort_score", "low"),
         "pdf": cfg.get("pdf", True),
-        "cover_letter": cfg.get("cover_letter", True),
+        "cover_letter": cfg.get("cover_letter", "auto"),
         "skills_priority": cfg.get("skills_priority", []),
         "headline_title": cfg.get("headline_title", ""),
         "headline_mode": cfg.get("headline_mode", "target"),

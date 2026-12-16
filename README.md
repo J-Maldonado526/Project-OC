@@ -64,9 +64,10 @@ and are always tailored, whatever their fit score.
 | File | What it's for |
 |---|---|
 | `First_Last_Resume.pdf` / `.docx` | tailored resume (one column, no tables, standard headings) |
-| `First_Last_Cover_Letter.pdf` / `.docx` | tailored cover letter |
+| `First_Last_Cover_Letter.pdf` / `.docx` | only when the posting asks for one (`cover_letter: auto`). If a form turns out to require one, `jobbot apply` attaches the letter drafted during tailoring. |
 | `README.md` | fit score, red flags, ATS keyword match before→after, **gaps** (what the job wants that you don't show), interview talking points, full job description |
-| `resume.txt`, `cover_letter.txt` | for forms that want pasted text |
+| `resume.txt` | for forms that want pasted text |
+| `tailored.json` | everything the tailor wrote, including a drafted cover letter |
 
 
 ## How the tailoring stays truthful

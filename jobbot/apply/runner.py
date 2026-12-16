@@ -166,6 +166,10 @@ class Applier:
                 continue
             target = None
             if re.search(r"cover", f.text):
+                if not f.required:
+                    continue  # optional cover letter: leave it empty
+                if not (cover_pdf or cover_docx):
+                    cover_pdf, cover_txt = self._make_cover(packet, job)
                 target = cover_pdf or cover_docx
             elif re.search(r"resume|cv|attach|upload", f.text) or len([x for x in fields if x.type == "file"]) == 1:
                 target = resume
@@ -188,7 +192,9 @@ class Applier:
                 self._set(page, f, f.options[0], rep, "consent")
                 continue
             if f.type == "textarea" and re.search(r"cover letter", f.text):
-                if cover_txt:
+                if f.required and not cover_txt:
+                    _, cover_txt = self._make_cover(packet, job)
+                if f.required and cover_txt:
                     self._set(page, f, cover_txt, rep, "cover letter")
                 continue
             val = rule_answer(f, self.rules, self.answers)
@@ -210,6 +216,20 @@ class Applier:
                     rep.unfilled_required.append(f.label or f.name)
         rep.captcha = self._captcha(page)
         return rep
+
+    def _make_cover(self, packet: Optional[Path], job):
+        """The form requires a cover letter: render the one drafted during tailoring."""
+        if not packet or not (packet / "tailored.json").exists():
+            return None, ""
+        from ..render import render_cover_letter, to_pdf
+        text = json.loads((packet / "tailored.json").read_text()).get("cover_letter", "")
+        if not text:
+            return None, ""
+        name = next(iter(packet.glob("*_Resume.docx")), packet / "Resume.docx").name.replace("_Resume.docx", "")
+        docx_path = render_cover_letter(text, self.profile, job.company, job.title, packet / f"{name}_Cover_Letter.docx")
+        (packet / "cover_letter.txt").write_text(text)
+        print("  ✉ This form requires a cover letter, so I attached the tailored one.")
+        return (to_pdf(docx_path) or docx_path), text
 
     def _set(self, page, f: Field, value: str, rep: FillReport, how: str) -> bool:
         loc = page.locator(f"[data-jb={f.id}]")

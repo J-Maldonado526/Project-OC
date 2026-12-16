@@ -191,15 +191,33 @@ def tailor(job: Job, master: dict, fit: Optional[FitAssessment] = None,
                "every item (remove or reword the claim; never add new facts):\n- " + "\n- ".join(violations))
         result = structured(system, fix, TailoredResume, effort=effort, max_tokens=24000)
         violations = verify(result, master)
+    finalize(result, job, master)
+    return result, violations
+
+
+_COVER_REQ = re.compile(
+    r"cover letter (is |are )?(required|mandatory|must)|(must|please|required to|be sure to) (include|submit|attach|provide|upload)"
+    r"[^.\n]{0,40}cover letter|(resume|cv) and (a )?cover letter|cover letter and (a )?(resume|cv)|"
+    r"applications? without a cover letter|include a (brief |short )?cover letter", re.I)
+
+
+def cover_letter_required(job_text: str) -> bool:
+    """True if the posting asks for a cover letter. Optional upload boxes don't count."""
+    return bool(_COVER_REQ.search(job_text or ""))
+
+
+def finalize(t: TailoredResume, job: Job, master: dict) -> TailoredResume:
+    """Apply the user's fixed preferences (skills order, no certifications in
+    skills, headline title) to a tailored resume, however it was produced."""
     from .config import settings
     st = settings()
-    apply_skill_prefs(result, st.get("skills_priority") or [], st.get("skills_exclude_certifications", True))
+    apply_skill_prefs(t, st.get("skills_priority") or [], st.get("skills_exclude_certifications", True))
     title = st.get("headline_title") or _current_title(master)
     if st.get("headline_mode", "target") == "target":
         title = headline_title_for(job.title, st.get("headline_allowed_titles") or DEFAULT_ALLOWED_TITLES,
                                    _master_text(master)) or title
-    result.headline = compose_headline(result.headline, title, st.get("skills_priority") or [])
-    return result, violations
+    t.headline = compose_headline(t.headline, title, st.get("skills_priority") or [])
+    return t
 
 
 # Title families the candidate can defend in an interview. A job title is

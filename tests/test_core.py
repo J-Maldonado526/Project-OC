@@ -162,3 +162,12 @@ def test_headline_title_mirroring(master):
     assert f("ServiceNow Lead, Business Analyst", A, mt) == ""      # implies a lead role
     assert f("Product Owner", A, mt) == ""                            # not a title held
     assert f("Business Systems Analyst III", A, mt) == "Business Systems Analyst"
+
+
+def test_cover_letter_required_detection():
+    from jobbot.tailor import cover_letter_required as req
+    assert req("Please submit a resume and cover letter.")
+    assert req("A cover letter is required for consideration.")
+    assert req("Please include a brief cover letter describing your interest")
+    assert not req("Cover letter (optional)")
+    assert not req("ServiceNow BA, remote, user stories")

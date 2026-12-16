@@ -61,7 +61,7 @@ def test_greenhouse(applier, files):
     v = values(page)
     assert v["first_name"] == "Alex" and v["last_name"] == "Rivera" and v["email"] == "alex@example.com"
     assert v["phone"] == "555-555-0100"
-    assert v["resume"] == 1 and v["cover_letter"] == 1
+    assert v["resume"] == 1 and v["cover_letter"] == 0   # optional: no cover letter
     assert "linkedin.com/in/alex-rivera" in v["question_1"]
     assert v["question_2"] == "Yes" and v["question_3"] == "No"
     assert v["question_4"]  # salary
@@ -98,3 +98,18 @@ def test_ashby(applier, files):
     assert v["_systemfield_resume"] == 1
     assert v["loc"].startswith("Dallas, Texas")
     assert page.locator("button.on").count() == 1  # a Yes/No answer was clicked
+
+
+def test_required_cover_letter_is_generated(applier, tmp_path, master):
+    import json
+    pk = tmp_path / "pk2"
+    pk.mkdir()
+    (pk / "Alex_Rivera_Resume.pdf").write_bytes(b"%PDF-1.4 test")
+    (pk / "Alex_Rivera_Resume.docx").write_bytes(b"x")
+    (pk / "tailored.json").write_text(json.dumps({"cover_letter": "I am applying because..."}))
+    page = applier.ctx.new_page()
+    page.goto((FIX / "greenhouse_form.html").as_uri())
+    page.evaluate("document.getElementById('cover_letter').required = true")
+    applier.fill(page, JOB, pk / "Alex_Rivera_Resume.pdf", pk)
+    assert values(page)["cover_letter"] == 1
+    assert (pk / "Alex_Rivera_Cover_Letter.docx").exists()
