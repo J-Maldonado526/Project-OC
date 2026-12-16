@@ -138,3 +138,16 @@ def test_skill_prefs():
     t.skills[0].items = ["ServiceNow HRSD", "Certified System Administrator (CSA)", "Service Catalog", "ServiceNow IRM / GRC"]
     apply_skill_prefs(t, ["GRC", "IRM", "HRSD"])
     assert t.skills[0].items == ["ServiceNow IRM / GRC", "ServiceNow HRSD", "Service Catalog"]
+
+
+def test_headline_and_cert_rules(master):
+    from jobbot.tailor import apply_skill_prefs, compose_headline
+    h = compose_headline("ServiceNow HR Application Analyst | HRSD · ServiceNow GRC/IRM · Certified System Administrator",
+                         "Senior Business Systems Analyst", ["GRC", "IRM", "HRSD"])
+    assert h == "Senior Business Systems Analyst | ServiceNow GRC/IRM · HRSD"
+    t = good_tailored()
+    t.skills = [SkillGroup(category="Tools", items=["Jira"]), SkillGroup(category="ServiceNow", items=["HRSD", "IRM / GRC"])]
+    apply_skill_prefs(t, ["GRC", "IRM", "HRSD"])
+    assert t.skills[0].category == "ServiceNow" and t.skills[0].items[0] == "IRM / GRC"
+    t.summary += " ServiceNow Certified System Administrator."
+    assert any("certification" in x for x in verify(t, master))

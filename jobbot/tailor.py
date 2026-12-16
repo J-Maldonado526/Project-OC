@@ -53,7 +53,7 @@ class SkillGroup(BaseModel):
 
 
 class TailoredResume(BaseModel):
-    headline: str = Field(description="One line under the name, e.g. 'ServiceNow Business Systems Analyst | HRSD · IRM · Agile Delivery'")
+    headline: str = Field(description="2-4 specialty areas separated by ' · ', most relevant to this job, e.g. 'ServiceNow GRC/IRM · HRSD · Agile Delivery'. No job title (the candidate's real title is added automatically) and no certifications")
     summary: str = Field(description="3-4 sentence professional summary tailored to this job")
     skills: list[SkillGroup] = Field(description="3-5 groups, most relevant first, 4-9 items each")
     experience: list[TailoredRole] = Field(description="Every master role, same order as the master resume")
@@ -92,7 +92,10 @@ ATS AND RECRUITER RULES
 - Put the most important SUPPORTED keywords in the summary, skills and the first bullets of
   recent roles, phrased naturally. Use the exact phrasing from the job description, and spell out
   acronyms once where it helps, e.g. "HR Service Delivery (HRSD)". No keyword stuffing.
-- Headline: mirror the target job title where truthful, plus 2-3 core strengths.
+- Headline: only 2-4 specialty areas (the candidate's real job title is prefixed automatically).
+  Never put the target job's title there. Lead with ServiceNow GRC/IRM when relevant.
+- Certifications appear ONLY in the Certifications section. Never mention them in the headline,
+  summary, skills, bullets or cover letter.
 - Bullets: start with a strong past-tense verb (present tense for the current role), state what
   was done, how, and the result or purpose. 1-2 lines each. Keep numbers only where the source has them.
 - Bullet budget: current/most recent two roles 4-6 bullets each; other roles 2-4; the oldest
@@ -191,7 +194,30 @@ def tailor(job: Job, master: dict, fit: Optional[FitAssessment] = None,
     from .config import settings
     st = settings()
     apply_skill_prefs(result, st.get("skills_priority") or [], st.get("skills_exclude_certifications", True))
+    result.headline = compose_headline(result.headline, st.get("headline_title") or _current_title(master),
+                                       st.get("skills_priority") or [])
     return result, violations
+
+
+def _current_title(master: dict) -> str:
+    roles = master.get("experience") or [{}]
+    return roles[0].get("title", "")
+
+
+def compose_headline(focus: str, title: str, priority: list[str]) -> str:
+    """'<your real title> | <specialties>', specialties ordered by priority, no
+    certifications, and never a second job title from the model."""
+    focus = focus.split("|")[-1] if "|" in focus else focus
+    parts = [p.strip() for p in re.split(r"\s*[·•,]\s*", focus) if p.strip() and not _CERT.search(p)]
+    parts = sorted(parts, key=lambda p: _rank(p, priority))[:4]
+    return f"{title} | {' · '.join(parts)}" if parts else title
+
+
+def _rank(item: str, priority: list[str]) -> int:
+    for i, term in enumerate(priority):
+        if re.search(r"(?<![a-z0-9])" + re.escape(term.lower()) + r"(?![a-z0-9])", item.lower()):
+            return i
+    return len(priority)
 
 
 _CERT = re.compile(r"certif|\bcsa\b|\bcis-|micro-cred", re.I)
@@ -201,18 +227,15 @@ def apply_skill_prefs(t: "TailoredResume", priority: list[str], drop_certs: bool
     """Enforce the user's skills-section preferences after the model writes it:
     drop certifications, and put items naming earlier `priority` terms first
     (stable, so the model's order is kept otherwise)."""
-    def rank(item: str) -> int:
-        for i, term in enumerate(priority):
-            if re.search(r"(?<![a-z0-9])" + re.escape(term.lower()) + r"(?![a-z0-9])", item.lower()):
-                return i
-        return len(priority)
+    rank = lambda item: _rank(item, priority)
     groups = []
     for g in t.skills:
         items = [x for x in g.items if not (drop_certs and _CERT.search(x))]
         g.items = sorted(items, key=rank)
         if g.items:
             groups.append(g)
-    t.skills = groups
+    # the group holding the top-priority skill (e.g. GRC/IRM) comes first
+    t.skills = sorted(groups, key=lambda g: min(rank(x) for x in g.items))
 
 
 def _tailor_request(job: Job, fit: Optional[FitAssessment], sup, unsup) -> str:
@@ -286,6 +309,10 @@ def verify(t: TailoredResume, master: dict) -> list[str]:
             words = [w for w in re.findall(r"[a-z0-9+#/]+", item.lower()) if len(w) > 2 and w not in _STOP]
             if words and sum(w in mtext_l for w in words) / len(words) < 0.6:
                 v.append(f"Skill '{item}' is not clearly backed by the master resume.")
+    for where, text in (("headline", t.headline), ("summary", t.summary), ("cover letter", t.cover_letter),
+                        ("bullets", " ".join(b.text for r in t.experience for b in r.bullets))):
+        if _CERT.search(text):
+            v.append(f"The {where} mentions a certification; certifications belong only in the Certifications section.")
     if len(t.cover_letter.split()) > 320:
         v.append("Cover letter is over 300 words; tighten it.")
     return v

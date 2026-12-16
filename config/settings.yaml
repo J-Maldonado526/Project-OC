@@ -9,3 +9,6 @@ browser_path: ""           # optional path to a Chrome/Chromium binary for apply
 # Skills section preferences, enforced on every tailored resume.
 skills_priority: [GRC, IRM, HRSD]   # items mentioning these come first, in this order
 skills_exclude_certifications: true # certifications stay in their own section
+
+# The title under your name on every resume. Empty = your most recent job title.
+headline_title: Senior Business Systems Analyst
